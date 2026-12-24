@@ -1005,10 +1005,21 @@ object AuthManager {
     fun wsUrl(): String {
         val raw = serverStore.getLatestState().wsAuthParam
         val authParam = if (raw.isBlank()) "token" else raw
+        val credential = getToken().orEmpty().ifBlank { profileTokenFallback() }
         return endpointForBuild().webSocketUrl(
             authParameter = authParam,
-            credential = getToken().orEmpty(),
+            credential = credential,
         )
+    }
+
+    /** The selected profile's stored token, used when no encrypted token is set. */
+    private fun profileTokenFallback(): String {
+        val state = serverStore.getLatestState()
+        val selected = state.selectedProfileId
+        return state.connectionProfiles
+            .firstOrNull { it.id == selected }
+            ?.token
+            .orEmpty()
     }
 
     // ── Typing Effect ───────────────────────────────────────────────────

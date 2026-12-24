@@ -15,6 +15,8 @@ data class ConnectionProfile(
     val baseUrl: String? = null,
     /** Null is reserved for legacy profiles before auth-mode migration. */
     val wsAuthParam: String? = null,
+    /** Optional per-profile dashboard token, used when no encrypted token is set. */
+    val token: String? = null,
 ) {
     /**
      * Resolves this profile's own base URL, falling back to the legacy loopback
