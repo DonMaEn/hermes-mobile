@@ -371,6 +371,32 @@ class WsTransportTest {
             assertConnectionLost(pendingDeferred)
         }
 
+    @Test
+    fun handshakeForbidden403SetsTerminalAuthExpiredAndDoesNotAutoRedial() =
+        runTest {
+            val fixture = Fixture(this, testJson)
+            val socket = mockk<WebSocket>(relaxed = true)
+            val response = mockk<Response>(relaxed = true)
+            every { response.code } returns 403
+
+            fixture.transport.connectedForTest.set(true)
+            fixture.transport.intentionalCloseForTest.set(false)
+            fixture.transport.connectionGenerationForTest.set(1)
+            fixture.transport.webSocketForTest = socket
+
+            val listener = fixture.transport.createListenerForTest(1)
+            // The token-mode gateway rejects the upgrade with a bare 403 (ProtocolException,
+            // no close code): it must surface as AUTH_EXPIRED, not the silent reconnect loop.
+            listener.onFailure(
+                socket,
+                java.net.ProtocolException("Expected HTTP 101 response but was '403 Forbidden'"),
+                response,
+            )
+
+            assertEquals(ConnectionStatus.AUTH_EXPIRED, fixture.transport.connectionStatus.value)
+            assertNull(fixture.transport.reconnectJobForTest)
+        }
+
     private suspend fun assertConnectionLost(deferred: CompletableDeferred<Any?>) {
         assertTrue(deferred.isCompleted)
         try {
