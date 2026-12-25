@@ -1573,6 +1573,24 @@
       }
     },
     {
+      "name": "groups.member_session",
+      "summary": "Resolve a member's canonical room session id for trace inspection.",
+      "params": [
+        {
+          "name": "params",
+          "schema": {
+            "$ref": "#/components/schemas/GroupsMemberSessionParams"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/GroupsMemberSessionResult"
+        }
+      }
+    },
+    {
       "name": "handoff.fail",
       "summary": "Fail a not-yet-claimed handoff (client poll timeout); CAS against the watcher.",
       "params": [
@@ -23837,6 +23855,39 @@
           "room_id"
         ],
         "title": "GroupsStopParams",
+        "type": "object"
+      },
+      "GroupsMemberSessionParams": {
+        "additionalProperties": false,
+        "properties": {
+          "room_id": {
+            "title": "Room Id",
+            "type": "string"
+          },
+          "member_id": {
+            "title": "Member Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "room_id",
+          "member_id"
+        ],
+        "title": "GroupsMemberSessionParams",
+        "type": "object"
+      },
+      "GroupsMemberSessionResult": {
+        "additionalProperties": false,
+        "properties": {
+          "session_id": {
+            "title": "Session Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "session_id"
+        ],
+        "title": "GroupsMemberSessionResult",
         "type": "object"
       },
       "GroupsStopResult": {

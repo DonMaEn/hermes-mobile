@@ -7,6 +7,9 @@ import com.m57.hermescontrol.data.ws.contract.HostedApproveParams
 import com.m57.hermescontrol.data.ws.contract.HostedAttachmentDownloadParams
 import com.m57.hermescontrol.data.ws.contract.HostedAttachmentUploadParams
 import com.m57.hermescontrol.data.ws.contract.HostedCapabilitiesParams
+import com.m57.hermescontrol.data.ws.contract.GroupsMemberSessionParams
+import com.m57.hermescontrol.data.ws.contract.SessionEventsSinceParams
+import com.m57.hermescontrol.data.ws.contract.SessionEventsSinceResult
 import com.m57.hermescontrol.data.ws.contract.HostedContextParams
 import com.m57.hermescontrol.data.ws.contract.HostedContinueParams
 import com.m57.hermescontrol.data.ws.contract.HostedCreateParams
@@ -104,6 +107,12 @@ interface HostedRoomsSource {
         cancelId: String,
         memberId: String? = null,
     )
+
+    /** Canonical room session id for one member, for per-member trace inspection. */
+    suspend fun memberSession(roomId: String, memberId: String): String
+
+    /** The 1:1 trace plumbing, reused per member for inspection. */
+    suspend fun sessionEventsSince(sessionId: String, lastSeen: Int): SessionEventsSinceResult
 
     suspend fun retry(
         profile: String,
@@ -328,6 +337,18 @@ class HermesHostedRoomsSource(
             ),
         )
     }
+
+    override suspend fun memberSession(roomId: String, memberId: String): String =
+        caller.call(
+            RpcMethods.GROUPS_MEMBER_SESSION,
+            GroupsMemberSessionParams(roomId = roomId, memberId = memberId),
+        ).sessionId
+
+    override suspend fun sessionEventsSince(sessionId: String, lastSeen: Int): SessionEventsSinceResult =
+        caller.call(
+            RpcMethods.SESSION_EVENTS_SINCE,
+            SessionEventsSinceParams(sessionId = sessionId, lastSeen = lastSeen),
+        )
 
     override suspend fun retry(
         profile: String,

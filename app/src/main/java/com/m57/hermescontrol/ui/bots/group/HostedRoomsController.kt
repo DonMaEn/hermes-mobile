@@ -11,10 +11,14 @@ import com.m57.hermescontrol.data.ws.HostedRoomsSource
 import com.m57.hermescontrol.data.ws.HostedTask
 import com.m57.hermescontrol.data.ws.contract.HostedRoomMemberInput
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import java.security.MessageDigest
@@ -51,6 +55,14 @@ data class HostedPendingMembersUpdate(
     val members: List<HostedRoomMemberInput>,
 )
 
+data class MemberInspect(
+    val sessionId: String,
+    val label: String,
+    val frames: List<JsonElement> = emptyList(),
+    val lastSeen: Int = 0,
+    val error: String? = null,
+)
+
 data class HostedRoomsState(
     val owner: HostedOwner? = null,
     val capabilities: HostedCapabilities? = null,
@@ -76,6 +88,7 @@ data class HostedRoomsState(
     val stagedAttachments: List<HostedAttachmentManifestEntry> = emptyList(),
     val uploadingAttachment: Boolean = false,
     val downloadingAttachmentIds: Set<String> = emptySet(),
+    val inspect: MemberInspect? = null,
 ) {
     val writable: Boolean
         get() =
@@ -599,6 +612,40 @@ class HostedRoomsController(
         syncOwner()
         if (state.value.pendingSend == null) return
         mutableState.update { it.copy(pendingSend = null) }
+    }
+
+    /** Resolve a member's canonical room session and poll its trace until cancelled. */
+    suspend fun inspectMember(roomId: String, memberId: String, label: String) {
+        val sessionId = source.memberSession(roomId, memberId)
+        mutableState.update {
+            it.copy(inspect = MemberInspect(sessionId = sessionId, label = label))
+        }
+        var lastSeen = 0
+        while (currentCoroutineContext().isActive) {
+            try {
+                val res = source.sessionEventsSince(sessionId, lastSeen)
+                lastSeen = res.latestSeq ?: lastSeen
+                val frames = res.events ?: emptyList()
+                mutableState.update { cur ->
+                    cur.copy(
+                        inspect = cur.inspect?.copy(
+                            frames = cur.inspect.frames + frames,
+                            lastSeen = lastSeen,
+                            error = null,
+                        ),
+                    )
+                }
+            } catch (e: Exception) {
+                mutableState.update { cur ->
+                    cur.copy(inspect = cur.inspect?.copy(error = e.message))
+                }
+            }
+            delay(1500)
+        }
+    }
+
+    fun closeInspect() {
+        mutableState.update { it.copy(inspect = null) }
     }
 
     suspend fun stop(memberId: String? = null) =

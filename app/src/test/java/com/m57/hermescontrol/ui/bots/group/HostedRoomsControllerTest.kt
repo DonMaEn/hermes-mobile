@@ -6,6 +6,7 @@ import com.m57.hermescontrol.data.ws.HostedAttachmentBytes
 import com.m57.hermescontrol.data.ws.HostedAttachmentManifestEntry
 import com.m57.hermescontrol.data.ws.HostedAttachmentReceipt
 import com.m57.hermescontrol.data.ws.HostedCapabilities
+import com.m57.hermescontrol.data.ws.contract.SessionEventsSinceResult
 import com.m57.hermescontrol.data.ws.HostedContextReceipt
 import com.m57.hermescontrol.data.ws.HostedContinueReceipt
 import com.m57.hermescontrol.data.ws.HostedDriverStatus
@@ -47,6 +48,11 @@ class HostedRoomsControllerTest {
     )
 
     private class FakeHostedRoomsSource : HostedRoomsSource {
+        override suspend fun memberSession(roomId: String, memberId: String): String = "sess-$memberId"
+        override suspend fun sessionEventsSince(
+            sessionId: String,
+            lastSeen: Int,
+        ): SessionEventsSinceResult = SessionEventsSinceResult(events = emptyList(), latestSeq = lastSeen)
         var capabilitiesResult: HostedCapabilities =
             HostedCapabilities(supported = true, driver = true, maxLogLimit = 100)
         var capabilitiesError: Exception? = null

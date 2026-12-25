@@ -938,6 +938,13 @@ object RpcMethods {
             HostedStopReceipt.serializer(),
         )
 
+    val GROUPS_MEMBER_SESSION: RpcMethod<GroupsMemberSessionParams, GroupsMemberSessionResult> =
+        RpcMethod(
+            WsMethods.GROUPS_MEMBER_SESSION,
+            GroupsMemberSessionParams.serializer(),
+            GroupsMemberSessionResult.serializer(),
+        )
+
     val GROUPS_RETRY: RpcMethod<HostedRetryParams, HostedRetryReceipt> =
         RpcMethod(
             WsMethods.GROUPS_RETRY,
@@ -1200,6 +1207,7 @@ object RpcMethods {
             GROUPS_LOG,
             GROUPS_SEND,
             GROUPS_STOP,
+            GROUPS_MEMBER_SESSION,
             GROUPS_RETRY,
             GROUPS_APPROVE,
             INBOX_LIST,

@@ -22,6 +22,7 @@ import com.m57.hermescontrol.data.ws.HostedRoomsSource
 import com.m57.hermescontrol.data.ws.HostedTask
 import com.m57.hermescontrol.data.ws.WsMethods
 import com.m57.hermescontrol.data.ws.contract.HostedRoomMemberInput
+import com.m57.hermescontrol.data.ws.contract.SessionEventsSinceResult
 import com.m57.hermescontrol.data.ws.contract.PetGalleryEntry
 import com.m57.hermescontrol.data.ws.contract.PetGalleryParams
 import com.m57.hermescontrol.data.ws.contract.PetGalleryResult
@@ -286,6 +287,11 @@ class BotsViewModelTest {
         val rooms: MutableList<HostedRoom> = mutableListOf(),
         var createError: Throwable? = null,
     ) : HostedRoomsSource {
+        override suspend fun memberSession(roomId: String, memberId: String): String = "sess-$memberId"
+        override suspend fun sessionEventsSince(
+            sessionId: String,
+            lastSeen: Int,
+        ): SessionEventsSinceResult = SessionEventsSinceResult(events = emptyList(), latestSeq = lastSeen)
         val createdCalls = mutableListOf<Triple<String, String, List<HostedRoomMemberInput>>>()
         val disbandedRoomIds = mutableListOf<String>()
 

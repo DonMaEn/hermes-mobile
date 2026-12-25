@@ -2,6 +2,7 @@ package com.m57.hermescontrol.ui.bots.group
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Job
 import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.data.model.ProfileInfo
 import com.m57.hermescontrol.data.ws.ConnectionStatus
@@ -195,6 +196,18 @@ class HostedRoomsViewModel : ViewModel() {
 
     fun stop(memberId: String? = null) {
         viewModelScope.launch { controller.stop(memberId) }
+    }
+
+    private var inspectJob: Job? = null
+
+    fun inspect(roomId: String, memberId: String, label: String) {
+        inspectJob?.cancel()
+        inspectJob = viewModelScope.launch { controller.inspectMember(roomId, memberId, label) }
+    }
+
+    fun closeInspect() {
+        inspectJob?.cancel()
+        controller.closeInspect()
     }
 
     fun retry(task: HostedTask) {

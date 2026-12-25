@@ -15,6 +15,7 @@ import com.m57.hermescontrol.data.ws.HostedRoomSnapshot
 import com.m57.hermescontrol.data.ws.HostedRoomsSource
 import com.m57.hermescontrol.data.ws.HostedTask
 import com.m57.hermescontrol.data.ws.contract.HostedRoomMemberInput
+import com.m57.hermescontrol.data.ws.contract.SessionEventsSinceResult
 import com.m57.hermescontrol.data.ws.contract.RpcMethod
 import com.m57.hermescontrol.data.ws.contract.TypedRpcCaller
 import kotlinx.coroutines.test.runTest
@@ -55,6 +56,11 @@ class HostedRoomsMembersTest {
         var driverStatus: HostedDriverStatus = HostedDriverStatus(running = true),
         var events: MutableList<HostedEvent> = mutableListOf(),
     ) : HostedRoomsSource {
+        override suspend fun memberSession(roomId: String, memberId: String): String = "sess-$memberId"
+        override suspend fun sessionEventsSince(
+            sessionId: String,
+            lastSeen: Int,
+        ): SessionEventsSinceResult = SessionEventsSinceResult(events = emptyList(), latestSeq = lastSeen)
         val updateCalls = mutableListOf<Triple<String, Int, List<HostedRoomMemberInput>>>()
         var nextUpdateError: Exception? = null
 

@@ -55,6 +55,19 @@ data class HostedStopParams(
     @SerialName("member_id") val memberId: String? = null,
 )
 
+/** Params for `groups.member_session`. Resolves a member's canonical room session id. */
+@Serializable
+data class GroupsMemberSessionParams(
+    @SerialName("room_id") val roomId: String,
+    @SerialName("member_id") val memberId: String,
+)
+
+/** Result for `groups.member_session`. */
+@Serializable
+data class GroupsMemberSessionResult(
+    @SerialName("session_id") val sessionId: String,
+)
+
 /** Params for `groups.retry`. Retries one indeterminate room task. */
 @Serializable
 data class HostedRetryParams(

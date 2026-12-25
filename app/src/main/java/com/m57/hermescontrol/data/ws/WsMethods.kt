@@ -261,6 +261,7 @@ object WsMethods {
     const val GROUPS_LOG = "groups.log"
     const val GROUPS_SEND = "groups.send"
     const val GROUPS_STOP = "groups.stop"
+    const val GROUPS_MEMBER_SESSION = "groups.member_session"
     const val GROUPS_RETRY = "groups.retry"
     const val GROUPS_APPROVE = "groups.approve"
 

@@ -266,6 +266,11 @@ fun HostedRoomsScreen(
         onDiscardSend = viewModel::cancelPendingSend,
         onStop = viewModel::stop,
         onStopMember = { memberId -> viewModel.stop(memberId) },
+        onInspect = { memberId, label ->
+            val rid = state.selectedRoomId
+            if (rid != null) viewModel.inspect(rid, memberId, label)
+        },
+        onCloseInspect = viewModel::closeInspect,
         onContinueDiscussion = viewModel::continueDiscussion,
         onRenameRoom = viewModel::renameRoom,
         onPickAttachment = { pickAttachmentLauncher.launch(arrayOf("*/*")) },
@@ -343,6 +348,8 @@ internal fun HostedRoomsContent(
     onDiscardSend: () -> Unit,
     onStop: () -> Unit,
     onStopMember: (String) -> Unit = {},
+    onInspect: (String, String) -> Unit = { _, _ -> },
+    onCloseInspect: () -> Unit = {},
     onRetry: (HostedTask) -> Unit,
     onApprove: (HostedTask, String) -> Unit,
     onLoadContext: suspend (HostedOwner, String) -> Result<HostedRoomSnapshot>,
@@ -882,6 +889,37 @@ internal fun HostedRoomsContent(
                                                     ) {
                                                         Text(stringResource(R.string.hosted_member_stop))
                                                     }
+                                                    TextButton(
+                                                        onClick = {
+                                                            onInspect(
+                                                                memberId,
+                                                                member.handle ?: member.displayName
+                                                                    ?: memberId,
+                                                            )
+                                                        },
+                                                    ) {
+                                                        Text(stringResource(R.string.hosted_member_inspect))
+                                                    }
+                                                }
+                                            }
+                                            state.inspect?.let { inspect ->
+                                                Row(
+                                                    verticalAlignment = Alignment.CenterVertically,
+                                                ) {
+                                                    Text(
+                                                        "Trace: ${inspect.label}",
+                                                        style = MaterialTheme.typography.labelMedium,
+                                                    )
+                                                    TextButton(onClick = onCloseInspect) {
+                                                        Text(stringResource(R.string.action_cancel))
+                                                    }
+                                                }
+                                                inspect.error?.let { Text(it) }
+                                                inspect.frames.forEach { frame ->
+                                                    Text(
+                                                        frame.toString().take(160),
+                                                        style = MaterialTheme.typography.bodySmall,
+                                                    )
                                                 }
                                             }
                                         }
