@@ -61,6 +61,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -384,6 +385,11 @@ internal fun HostedRoomsContent(
     var editorLoading by remember(contextOwner, contextRoom) { mutableStateOf(false) }
     var editorSaving by remember(contextOwner, contextRoom) { mutableStateOf(false) }
     var editorError by remember(contextOwner, contextRoom) { mutableStateOf<String?>(null) }
+    // Panel hidden (roster disposed) stops the trace poll so a parked view never hammers
+    // session.events.since.
+    DisposableEffect(contextOwner, contextRoom) {
+        onDispose { onCloseInspect() }
+    }
     var membersEditorOpen by remember(contextOwner, contextRoom) { mutableStateOf(false) }
     var membersOpening by remember(contextOwner, contextRoom) { mutableLongStateOf(0L) }
     var membersLoad by remember(contextOwner, contextRoom) { mutableStateOf<HostedMembersEditorLoad?>(null) }
