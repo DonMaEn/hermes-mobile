@@ -867,6 +867,7 @@ internal fun HostedRoomsContent(
                                                 style = MaterialTheme.typography.labelMedium,
                                             )
                                             members.filter { it.memberId != null }.forEach { member ->
+                                                val memberId = member.memberId ?: return@forEach
                                                 Row(
                                                     modifier = Modifier.fillMaxWidth(),
                                                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -874,10 +875,10 @@ internal fun HostedRoomsContent(
                                                 ) {
                                                     Text(
                                                         member.handle ?: member.displayName
-                                                            ?: member.memberId.orEmpty(),
+                                                            ?: memberId,
                                                     )
                                                     TextButton(
-                                                        onClick = { onStopMember(member.memberId!!) },
+                                                        onClick = { onStopMember(memberId) },
                                                     ) {
                                                         Text(stringResource(R.string.hosted_member_stop))
                                                     }
