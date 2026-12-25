@@ -102,6 +102,7 @@ interface HostedRoomsSource {
         profile: String,
         roomId: String,
         cancelId: String,
+        memberId: String? = null,
     )
 
     suspend fun retry(
@@ -315,10 +316,16 @@ class HermesHostedRoomsSource(
         profile: String,
         roomId: String,
         cancelId: String,
+        memberId: String?,
     ) {
         caller.call(
             RpcMethods.GROUPS_STOP,
-            HostedStopParams(profile = profile, roomId = roomId, cancelId = cancelId),
+            HostedStopParams(
+                profile = profile,
+                roomId = roomId,
+                cancelId = cancelId,
+                memberId = memberId,
+            ),
         )
     }
 

@@ -23819,6 +23819,18 @@
             ],
             "default": null,
             "title": "Cancel Id"
+          },
+          "member_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Member Id"
           }
         },
         "required": [

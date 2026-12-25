@@ -193,8 +193,8 @@ class HostedRoomsViewModel : ViewModel() {
         controller.cancelPendingSend()
     }
 
-    fun stop() {
-        viewModelScope.launch { controller.stop() }
+    fun stop(memberId: String? = null) {
+        viewModelScope.launch { controller.stop(memberId) }
     }
 
     fun retry(task: HostedTask) {

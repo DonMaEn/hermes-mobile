@@ -52,6 +52,7 @@ data class HostedStopParams(
     @SerialName("profile") val profile: String,
     @SerialName("room_id") val roomId: String,
     @SerialName("cancel_id") val cancelId: String,
+    @SerialName("member_id") val memberId: String? = null,
 )
 
 /** Params for `groups.retry`. Retries one indeterminate room task. */

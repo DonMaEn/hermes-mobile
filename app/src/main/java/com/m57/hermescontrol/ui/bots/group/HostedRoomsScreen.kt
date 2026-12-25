@@ -265,6 +265,7 @@ fun HostedRoomsScreen(
         onRetrySend = viewModel::retrySend,
         onDiscardSend = viewModel::cancelPendingSend,
         onStop = viewModel::stop,
+        onStopMember = { memberId -> viewModel.stop(memberId) },
         onContinueDiscussion = viewModel::continueDiscussion,
         onRenameRoom = viewModel::renameRoom,
         onPickAttachment = { pickAttachmentLauncher.launch(arrayOf("*/*")) },
@@ -341,6 +342,7 @@ internal fun HostedRoomsContent(
     onRetrySend: () -> Unit,
     onDiscardSend: () -> Unit,
     onStop: () -> Unit,
+    onStopMember: (String) -> Unit = {},
     onRetry: (HostedTask) -> Unit,
     onApprove: (HostedTask, String) -> Unit,
     onLoadContext: suspend (HostedOwner, String) -> Result<HostedRoomSnapshot>,
@@ -855,6 +857,34 @@ internal fun HostedRoomsContent(
                                         owner = state.owner,
                                         roomId = state.selectedRoomId,
                                     )
+                                }
+                                item {
+                                    val members = state.snapshot?.room?.members.orEmpty()
+                                    if (members.isNotEmpty()) {
+                                        Column(verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
+                                            Text(
+                                                stringResource(R.string.hosted_members_heading),
+                                                style = MaterialTheme.typography.labelMedium,
+                                            )
+                                            members.filter { it.memberId != null }.forEach { member ->
+                                                Row(
+                                                    modifier = Modifier.fillMaxWidth(),
+                                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                                    verticalAlignment = Alignment.CenterVertically,
+                                                ) {
+                                                    Text(
+                                                        member.handle ?: member.displayName
+                                                            ?: member.memberId.orEmpty(),
+                                                    )
+                                                    TextButton(
+                                                        onClick = { onStopMember(member.memberId!!) },
+                                                    ) {
+                                                        Text(stringResource(R.string.hosted_member_stop))
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
                                 }
                                 if (state.events.isEmpty()) {
                                     item { Text(stringResource(R.string.hosted_log_empty)) }

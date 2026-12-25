@@ -70,7 +70,7 @@ class HostedRoomsControllerTest {
         var sendCalls: MutableList<List<String>> = mutableListOf()
         var sendAttachmentsCalls: MutableList<List<HostedAttachmentManifestEntry>> = mutableListOf()
         var sendError: Exception? = null
-        var stopCalls: MutableList<Pair<String, String>> = mutableListOf()
+        var stopCalls: MutableList<Triple<String, String, String?>> = mutableListOf()
         var retryCalls: MutableList<Triple<String, String, HostedTask>> = mutableListOf()
         var approveCalls: MutableList<List<Any>> = mutableListOf()
         var continueCalls: MutableList<Pair<String, String>> = mutableListOf()
@@ -283,8 +283,9 @@ class HostedRoomsControllerTest {
             profile: String,
             roomId: String,
             cancelId: String,
+            memberId: String?,
         ) {
-            stopCalls.add(roomId to cancelId)
+            stopCalls.add(Triple(roomId, cancelId, memberId))
         }
 
         override suspend fun retry(
@@ -973,6 +974,34 @@ class HostedRoomsControllerTest {
             assertEquals(1, fakeSource.stopCalls.size)
             assertEquals("r1", fakeSource.stopCalls[0].first)
             assertEquals("cancel-123", fakeSource.stopCalls[0].second)
+            assertNull(fakeSource.stopCalls[0].third)
+        }
+
+    @Test
+    fun `stop with member id narrows the stop to one member`() =
+        runTest {
+            val roomId = "r1"
+            val fakeSource =
+                FakeHostedRoomsSource().apply {
+                    listPages.add(HostedRoomList(rooms = listOf(HostedRoom(roomId, "Room 1"))))
+                    snapshots[roomId] =
+                        HostedRoomSnapshot(
+                            room = HostedRoom(roomId, "Room 1"),
+                            driverStatus = HostedDriverStatus(running = true),
+                        )
+                }
+            var owner: HostedOwner? = testOwner()
+            val controller = HostedRoomsController(fakeSource, ownerProvider = { owner }, newId = { "cancel-9" })
+
+            controller.refresh()
+            controller.select(roomId)
+            controller.refresh()
+
+            controller.stop("coder")
+
+            assertEquals(1, fakeSource.stopCalls.size)
+            assertEquals("r1", fakeSource.stopCalls[0].first)
+            assertEquals("coder", fakeSource.stopCalls[0].third)
         }
 
     @Test

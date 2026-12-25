@@ -329,6 +329,7 @@ class BotsViewModelTest {
             profile: String,
             roomId: String,
             cancelId: String,
+            memberId: String?,
         ) = error("unused")
 
         override suspend fun retry(

@@ -2580,6 +2580,8 @@
     <string name="hosted_message">Message</string>
     <string name="hosted_send">Send</string>
     <string name="hosted_stop">Stop room</string>
+    <string name="hosted_member_stop">Stop</string>
+    <string name="hosted_members_heading">Members</string>
     <string name="hosted_continue_title">Discussion paused at round limit</string>
     <string name="hosted_continue_action">Continue</string>
     <string name="hosted_event_continued">Discussion continued</string>

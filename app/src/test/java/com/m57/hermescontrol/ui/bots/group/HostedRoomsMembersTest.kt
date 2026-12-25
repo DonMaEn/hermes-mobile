@@ -102,6 +102,7 @@ class HostedRoomsMembersTest {
             profile: String,
             roomId: String,
             cancelId: String,
+            memberId: String?,
         ) = Unit
 
         override suspend fun retry(

@@ -601,7 +601,8 @@ class HostedRoomsController(
         mutableState.update { it.copy(pendingSend = null) }
     }
 
-    suspend fun stop() = mutate { owner, roomId -> source.stop(roomProfile(owner, roomId), roomId, newId()) }
+    suspend fun stop(memberId: String? = null) =
+        mutate { owner, roomId -> source.stop(roomProfile(owner, roomId), roomId, newId(), memberId) }
 
     suspend fun continueDiscussion() {
         val discussionEventId = state.value.pausedDiscussionEventId ?: return
