@@ -135,3 +135,10 @@ If Hermes Mobile is useful to you, you can support its development on [Ko-fi](ht
 Copyright © 2026 M57 (Hy4ri).
 
 Licensed under the Apache License, Version 2.0. See the [LICENSE](LICENSE) file for details.
+
+## Hosted rooms & member traces
+
+The hosted-rooms screen lists group rooms and their members; per-member Stop sends
+`groups.stop` with `member_id`, and Inspect opens the member's live trace via
+`groups.member_session` + `session.events.since` (the same plumbing as the 1:1 chat trace).
+Tapping the inspected member again closes the panel and stops the poll.
