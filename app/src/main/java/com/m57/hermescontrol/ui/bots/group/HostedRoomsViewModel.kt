@@ -199,20 +199,24 @@ class HostedRoomsViewModel : ViewModel() {
     }
 
     private var inspectJob: Job? = null
+    private var inspectedMember: String? = null
 
     fun inspect(roomId: String, memberId: String, label: String) {
         // Tapping the inspected member again closes the panel; the poll stops with it.
-        if (state.value.inspectMember?.member_id == memberId) {
+        if (inspectedMember == memberId) {
+            inspectedMember = null
             inspectJob?.cancel()
             inspectJob = null
             controller.closeInspect()
             return
         }
+        inspectedMember = memberId
         inspectJob?.cancel()
         inspectJob = viewModelScope.launch { controller.inspectMember(roomId, memberId, label) }
     }
 
     fun closeInspect() {
+        inspectedMember = null
         inspectJob?.cancel()
         controller.closeInspect()
     }

@@ -879,30 +879,22 @@ internal fun HostedRoomsContent(
                                                 stringResource(R.string.hosted_members_heading),
                                                 style = MaterialTheme.typography.labelMedium,
                                             )
-                                            members.filter { it.memberId != null }.forEach { member ->
-                                                val memberId = member.memberId ?: return@forEach
+                                            hostedRosterRows(members).forEach { row ->
                                                 Row(
                                                     modifier = Modifier.fillMaxWidth(),
                                                     horizontalArrangement = Arrangement.SpaceBetween,
                                                     verticalAlignment = Alignment.CenterVertically,
                                                 ) {
-                                                    Text(
-                                                        member.handle ?: member.displayName
-                                                            ?: memberId,
-                                                    )
+                                                    Text(row.label)
                                                     TextButton(
-                                                        onClick = { onStopMember(memberId) },
+                                                        onClick = { onStopMember(row.memberId.orEmpty()) },
+                                                        enabled = row.actionable,
                                                     ) {
                                                         Text(stringResource(R.string.hosted_member_stop))
                                                     }
                                                     TextButton(
-                                                        onClick = {
-                                                            onInspect(
-                                                                memberId,
-                                                                member.handle ?: member.displayName
-                                                                    ?: memberId,
-                                                            )
-                                                        },
+                                                        onClick = { onInspect(row.memberId.orEmpty(), row.label) },
+                                                        enabled = row.actionable,
                                                     ) {
                                                         Text(stringResource(R.string.hosted_member_inspect))
                                                     }
@@ -2054,3 +2046,25 @@ private fun HostedRoomComposerPreview() {
         }
     }
 }
+
+/**
+ * One roster row per seated member. The room screen used to drop any member whose `member_id`
+ * was null (`members.filter { it.memberId != null }`), so a roster row never rendered for them
+ * even though the wire contract marks `member_id` optional ("older rooms can omit normalized
+ * member identity fields"). Every member now gets a row, labelled by the first identity field
+ * that exists; Stop/Inspect stay disabled until a `member_id` is present to act on.
+ */
+internal data class HostedRosterRow(
+    val memberId: String?,
+    val label: String,
+    val actionable: Boolean,
+)
+
+internal fun hostedRosterRows(members: List<HostedRoomMember>): List<HostedRosterRow> =
+    members.map { member ->
+        HostedRosterRow(
+            memberId = member.memberId,
+            label = member.handle ?: member.displayName ?: member.memberId.orEmpty(),
+            actionable = member.memberId != null,
+        )
+    }
