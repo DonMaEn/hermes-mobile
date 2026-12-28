@@ -229,7 +229,9 @@ class WsProfileParamsTest {
                 WsMethods.SESSION_BRANCH,
                 WsMethods.SESSION_BRANCH_WHOLE,
                 WsMethods.SESSION_COMPRESS,
-                WsMethods.SESSION_EVENTS_SINCE,
+                // session.events.since is deliberately NOT profile-scoped: the replay ring is
+                // process-global and keyed by session_id; profile routing resolves it against the
+                // named profile's store and empties member trace frames. See WsMethods note.
                 WsMethods.SESSION_CONTEXT_BREAKDOWN,
                 WsMethods.SESSION_USAGE,
                 WsMethods.SESSION_STATS,

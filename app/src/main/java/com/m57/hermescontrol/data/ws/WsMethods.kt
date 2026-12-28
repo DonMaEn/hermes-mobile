@@ -377,7 +377,10 @@ object WsMethods {
             SESSION_BRANCH,
             SESSION_BRANCH_WHOLE,
             SESSION_COMPRESS,
-            SESSION_EVENTS_SINCE,
+            // SESSION_EVENTS_SINCE stays OUT: the replay ring is process-global and keyed by
+            // session_id alone; a profile-routed canonical read resolves against the named
+            // profile's store and returns empty for member trace sessions (E2E: profile=probe2
+            // → 0 frames while the unscoped ring read returned all of them).
             SESSION_CONTEXT_BREAKDOWN,
             SESSION_USAGE,
             SESSION_STATS,
